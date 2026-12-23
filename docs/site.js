@@ -3,7 +3,7 @@
   var d = document, root = d.body.getAttribute("data-root"), box = d.getElementById("q"), hits = d.getElementById("hits"), said = d.getElementById("said"), pick = -1;
   var FILL = " a an and are as at be by can do does for from get how i if in is it my not of on or the there this to was what when where which why will with you your ".split(" ");
   function split(s) { return s.toLowerCase().split(/[^a-z0-9.]+/).map(function (w) { return w.replace(/^\.+|\.+$/g, ""); }).filter(Boolean); }
-  function stem(w) { return w.length > 4 ? w.replace(/(ing|ed|es|s|e)$/, "") : w; }
+  function stem(w) { var x = w.replace(/(ing|ed|es|s|e)$/, ""); return w.length > 4 && x.length > 2 ? x : w; }
   function words(s) {
     var all = split(s), w = all.filter(function (x) { return FILL.indexOf(x) < 0; });
     return (w.length ? w : all).map(function (x) {
@@ -26,6 +26,7 @@
         });
         score += best; found += best > 0;
       });
+      if (/: (tips|good to know)$/i.test(e.t)) score -= 8;
       if (found) out.push([found * 100 + score + (t.trim() === split(text).join(" ") ? 50 : 0), i, found]);
     });
     var most = out.reduce(function (m, x) { return Math.max(m, x[2]); }, 0);

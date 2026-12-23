@@ -27,7 +27,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .hits i { color: var(--accent); font-style: normal; font-weight: 600; font-size: 12.5px; }
 .hits [aria-selected=true] a, .hits a:hover { background: var(--pill); }
 .said { position: absolute; left: 0; top: 46px; margin: 0; padding: 12px 14px; background: #fff; border: 1px solid var(--edge); border-radius: 12px; font-size: 14px; white-space: nowrap; }
-.said:empty { display: none; }
+.said:empty { padding: 0; border: 0; }
 .links em { font-style: normal; }
 
 .cols { display: grid; grid-template-columns: 272px minmax(0, 760px) 216px; gap: 48px; max-width: 1400px; margin: 0 auto; padding: 0 24px; }
