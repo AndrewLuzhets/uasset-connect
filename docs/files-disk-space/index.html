@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where exported Unreal assets are saved | Uasset Connect</title>
+<meta name="description" content="Where exported and converted files are saved, how the size limit works, and what is never changed.">
+<link rel="canonical" href="https://andrewluzhets.github.io/uasset-connect/docs/files-disk-space/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Uasset Connect">
+<meta property="og:title" content="Where exported Unreal assets are saved | Uasset Connect">
+<meta property="og:description" content="Where exported and converted files are saved, how the size limit works, and what is never changed.">
+<meta property="og:url" content="https://andrewluzhets.github.io/uasset-connect/docs/files-disk-space/">
+<meta property="og:image" content="https://andrewluzhets.github.io/uasset-connect/docs/img/doc_overview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css?v=a2973667">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Uasset Connect documentation", "item": "https://andrewluzhets.github.io/uasset-connect/docs/"}, {"@type": "ListItem", "position": 2, "name": "Where files go", "item": "https://andrewluzhets.github.io/uasset-connect/docs/files-disk-space/"}]}</script>
+</head>
+<body data-root="../">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top">
+<button class="menu" id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+<a class="brand" href="../"><img src="../mark.svg" alt="" width="30" height="30">Uasset Connect <span>Docs</span></a>
+<div class="find" role="search"><input id="q" type="search" placeholder="Search the guide" aria-label="Search the guide" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off"><kbd aria-hidden="true">/</kbd><ul class="hits" id="hits" role="listbox" aria-label="Results" hidden></ul><p class="said" id="said" role="status"></p></div>
+<div class="links"><a class="about" href="https://andrewluzhets.github.io/uasset-connect/">About</a></div>
+</header>
+<div class="cols">
+<nav class="side" id="side" aria-label="Guide"><a href="../">Overview</a><p>Get started</p><a href="../quick-start/">Quick start</a><a href="../requirements/">What you need</a><a href="../add-projects/">Adding your projects</a><p>Browse and add</p><a href="../browse/">Browsing</a><a href="../import-models/">Adding 3D models</a><a href="../materials-textures/">Adding materials and textures</a><a href="../info-favorites-lists/">Info, favorites and lists</a><p>Convert and manage</p><a href="../convert/">Convert to Blender</a><a href="../manage-projects/">The Manage Projects screen</a><a href="../engine-versions/">Which engine opens a project</a><a href="../files-disk-space/" aria-current="page">Where files go</a><p>Settings and help</p><a href="../preferences/">Preferences</a><a href="../detail-levels/">Detail levels</a><a href="../update-uninstall/">Update and uninstall</a><a href="../troubleshooting/">Troubleshooting</a><a href="../faq/">Questions and answers</a></nav>
+<main id="main">
+<article class="doc"><div style="margin:84px 0 0;padding:24px 26px 25px;border-radius:16px;background:#14182B;"><table style="width:100%;border-collapse:collapse;"><tbody><tr><td style="padding:0;vertical-align:middle;"><p style="margin:0 0 4px;font-size:13.5px;line-height:1.4;font-weight:700;color:#A9BDFF;">On your disk</p><div style="margin:0 0 -16px;"><h1 style="margin:0;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-0.02em;color:#ffffff;"><strong style="color:#ffffff;">Where files go</strong></h1></div></td><td style="width:72px;padding:0 0 0 18px;vertical-align:middle;"><img loading="lazy" src="../img/icon_disk-white.svg" alt="" width="54" height="54" style="display:block;width:54px;height:auto;max-width:none;border:0;"></td></tr></tbody></table></div><div style="margin:26px 0 0;border:1px solid #D6CBBC;border-radius:14px;overflow:hidden;"><table style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.5;"><thead><tr><th style="text-align:left;padding:11px 18px 11px 18px;background:#F6F2EC;font-size:15px;font-weight:700;color:#14182B;">What</th><th style="text-align:left;padding:11px 18px 11px 8px;background:#F6F2EC;font-size:15px;font-weight:700;color:#14182B;">Where</th></tr></thead><tbody><tr><td style="width:23%;padding:12px 10px 12px 18px;border-top:1px solid #E6DED3;vertical-align:top;font-weight:700;color:#14182B;">Exported files</td><td style="padding:12px 18px 12px 8px;border-top:1px solid #E6DED3;vertical-align:top;color:#3F404C;">In the project's <span style="padding:1px 6px;border-radius:5px;background:#F6F2EC;font-family:Consolas , monospace;font-size:13.5px;color:#1F4FD8;">Saved/UEAssetsBrowser</span> folder. An asset you add again is not exported twice. If its model, material or texture files changed in Unreal since, it is exported again the next time you add it, and Unreal may restart first. Changes to a plugin's own materials and textures are not noticed. A converted model changes when you press <strong style="color:#14182B;">Update</strong>. If that folder cannot be written, the add-on uses its own folder instead. Each Detail is its own file.</td></tr><tr><td style="width:23%;padding:12px 10px 12px 18px;border-top:1px solid #E6DED3;vertical-align:top;font-weight:700;color:#14182B;">Disk space</td><td style="padding:12px 18px 12px 8px;border-top:1px solid #E6DED3;vertical-align:top;color:#3F404C;">The <strong style="color:#14182B;">Size Limit</strong> is 8 GB per project by default (1 to 1000 GB). Every export counts, added or not, including models exported while Unreal idled. Past it, the exports used longest ago are deleted. Assets already in your scenes stay. <strong style="color:#14182B;">Clear</strong> beside a project, or <strong style="color:#14182B;">Clear All Exports...</strong>, in <a class="ref" href="../preferences/">Preferences</a>, remove them by hand; they are made again when needed. Clearing keeps the textures in the file you have open. Other saved .blend files that use exported textures can lose them.</td></tr><tr><td style="width:23%;padding:12px 10px 12px 18px;border-top:1px solid #E6DED3;vertical-align:top;font-weight:700;color:#14182B;">Converted folders</td><td style="padding:12px 18px 12px 8px;border-top:1px solid #E6DED3;vertical-align:top;color:#3F404C;">Where you chose to save them, one folder per project.</td></tr><tr><td style="width:23%;padding:12px 10px 12px 18px;border-top:1px solid #E6DED3;vertical-align:top;font-weight:700;color:#14182B;">Your settings</td><td style="padding:12px 18px 12px 8px;border-top:1px solid #E6DED3;vertical-align:top;color:#3F404C;">Projects, favorites and lists are in the add-on's own folder, with a backup copy in Blender's config folder.</td></tr><tr><td style="width:23%;padding:12px 10px 12px 18px;border-top:1px solid #E6DED3;vertical-align:top;font-weight:700;color:#14182B;">Your Unreal project</td><td style="padding:12px 18px 12px 8px;border-top:1px solid #E6DED3;vertical-align:top;color:#3F404C;">Never edited: not the .uproject, not the Content folder. Unreal saves its own temporary files, as when you open the project.</td></tr></tbody></table></div></article>
+<nav class="next" aria-label="Pages"><a href="../engine-versions/">Previous<b>Which engine opens a project</b></a><a class="fw" href="../preferences/">Next<b>Preferences</b></a></nav>
+<footer class="foot"><p>Uasset Connect 1.0. Guide updated 2026-12-23.</p><p>Unreal Engine is a trademark of Epic Games, Inc. Uasset Connect is not affiliated with or endorsed by Epic Games.</p></footer>
+</main>
+
+</div>
+<script src="../search.js?v=b57eeeb7"></script>
+<script src="../site.js?v=f00016c1"></script>
+</body>
+</html>

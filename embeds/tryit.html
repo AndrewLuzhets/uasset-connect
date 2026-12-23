@@ -18,7 +18,7 @@
   .floor, .scene { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1660 / 1080; }
   .floor img, .scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .floor { -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
-  .scene { opacity: 0; transition: opacity 380ms ease; }
+  .scene { opacity: 0; transition: opacity 260ms ease; }
   .scene.on { opacity: 1; }
   .scene .sel { transition: opacity 500ms ease; }
   .scene.calm .sel { opacity: 0; }
@@ -32,7 +32,7 @@
   .do.go::after { content: " \2192"; }
   .do:empty { display: none; }
 
-  .panel { position: absolute; right: 22px; top: 22px; width: var(--pw); max-height: calc(100% - 22px); overflow: hidden; border-radius: 10px; background: #3D3D3D; box-shadow: 0 26px 50px -16px rgba(58, 44, 28, .55), 0 0 0 1px rgba(0, 0, 0, .25); transition: transform 620ms var(--ease), opacity 300ms ease; z-index: 3; }
+  .panel { position: absolute; right: 22px; top: 22px; width: var(--pw); max-height: calc(100% - 22px); overflow: hidden; border-radius: 10px; background: #3D3D3D; box-shadow: 0 26px 50px -16px rgba(58, 44, 28, .55), 0 0 0 1px rgba(0, 0, 0, .25); transition: transform 420ms var(--ease), opacity 220ms ease; z-index: 3; }
   .panel.away { transform: translateX(calc(100% + 60px)); opacity: 0; }
   .roll { position: relative; transition: transform 1500ms var(--ease); }
   .roll > img { display: block; width: 100%; height: auto; }
@@ -106,7 +106,7 @@
     { img: "choice", w: 340, title: "Connect or Convert", text: "<b>Connect</b> keeps using Unreal: each model is exported when you add it. <b>Convert to Blender</b> turns the folders you pick into Blender files, and once everything you need is converted, you can delete Unreal. Here we connect.", tip: "Click Next in the panel", hot: [.499, .955, .468, .035], roll: true, label: "Next", alt: "The choice between Connect and Convert to Blender, with Connect selected" },
     { img: "folders", w: 400, title: "Open a folder", text: "Each folder shows pictures of the models inside, so you know what's there before you open it.", tip: "Open Props", hot: [.02, .474, .298, .51], label: "Open the Props folder", alt: "Three folders of the project: Props, Western and Harbor, each with four model pictures" },
     { img: "grid", w: 398, title: "Pick any model", text: "Click <b>+</b> and the add-on brings that model into your scene, with its materials.", tip: "Pick one of the six", cards: true, alt: "Six models in the Props folder, each with a picture and a plus button" },
-    { img: "grid", w: 398, title: "Keep working while it's added", text: "Unreal exports the model in the background. The first model from a project usually takes a few minutes, the next ones are faster.", tip: "Sped up here", wait: true, alt: "The panel while a model is exported" },
+    { img: "grid", w: 398, title: "Adding your model", text: "Unreal exports it in the background while you keep working. The first model from a project usually takes a few minutes, the next ones are faster.", tip: "Sped up here", wait: true, alt: "The panel while a model is exported" },
     { title: "It's in your scene", last: true }
   ];
   var SPLIT = 246;
@@ -114,7 +114,7 @@
   var $ = function (i) { return document.getElementById(i); };
   var stage = $("stage"), panel = $("panel"), roll = $("roll"), scene = $("scene"), dots = $("dots"), back = $("back"), next = $("next");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var cur = 0, pick = 0, timers = [], raf = 0;
+  var cur = 0, pick = 0, timers = [];
 
   STEPS.forEach(function (s, n) {
     var d = document.createElement("button");
@@ -159,19 +159,17 @@
     low.alt = ""; low.style.cssText = "position:absolute;left:0;width:100%;top:-" + SPLIT / (1262 - SPLIT) * 100 + "%"; c.appendChild(low);
     var g = document.createElement("div"); g.style.cssText = "position:absolute;left:0;right:0;background:#3D3D3D;top:" + (SPLIT - 1) / 1262 * 100 + "%;height:9%";
     roll.insertBefore(g, d); roll.insertBefore(c, d);
-    var t0 = performance.now(), T = reduce ? 900 : 3600, bar = d.querySelector(".bar"), n = d.querySelector(".n");
-    (function f(t) {
-      var x = Math.max(0, Math.min(1, (t - t0) / T));
-      bar.style.width = 97.2 * x + "%"; n.textContent = "Exporting " + m[1] + " \u00b7 about " + Math.max(5, 5 * Math.round(3 * (1 - x))) + " s left";
-      if (x < 1) raf = requestAnimationFrame(f); else go(6);
-    })(t0);
+    var T = 1300, bar = d.querySelector(".bar"), n = d.querySelector(".n");
+    function say(x) { n.textContent = "Exporting " + m[1] + " \u00b7 about " + x + " s left"; }
+    say(15); bar.offsetWidth; bar.style.transition = "width " + T + "ms linear"; bar.style.width = "97.2%";
+    later(function () { say(10); }, T / 3); later(function () { say(5); }, T * 2 / 3); later(function () { go(6); }, T);
   }
   function go(n) {
     n = Math.max(0, Math.min(STEPS.length - 1, n));
-    timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
+    timers.forEach(clearTimeout); timers = [];
     var s = STEPS[n], m = MODELS[pick], had = document.activeElement, inPanel = roll.contains(had); cur = n;
     $("count").textContent = "Step " + (n + 1) + " of " + STEPS.length;
-    $("title").textContent = s.title;
+    $("title").textContent = s.wait ? "Adding your " + m[2] : s.title;
     $("text").innerHTML = s.last ? "Your " + m[2] + ", with its materials and textures, at the same size as in Unreal." : s.text;
     $("do").textContent = s.tip || ""; $("do").classList.toggle("go", !s.wait);
     document.querySelector(".say").style.width = s.last && stage.clientWidth > 640 ? (m[0] === "printer" ? "33%" : "92%") : "";
@@ -181,7 +179,7 @@
     floor(n >= 5 ? m[0] : "car");
     if (s.last) {
       show(pick); panel.classList.add("away");
-      later(function () { scene.classList.add("on"); }, 260); later(function () { scene.classList.add("calm"); }, 2600);
+      later(function () { scene.classList.add("on"); }, 60); later(function () { scene.classList.add("calm"); }, 2600);
     } else {
       panel.classList.remove("away"); roll.style.transition = "none"; roll.style.transform = ""; panel.style.maxHeight = ""; roll.className = "roll" + (s.cards ? " cards" : "");
       roll.innerHTML = ""; var im = document.createElement("img"); im.alt = s.alt; im.src = url(s.img + ".webp"); roll.appendChild(im);

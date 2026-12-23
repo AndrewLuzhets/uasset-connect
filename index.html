@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uasset Connect: your Unreal assets, right inside Blender</title>
 <meta name="description" content="Uasset Connect lets you browse your Unreal Engine projects inside Blender and bring in only the 3D models you need. Unreal does the exporting in the background.">
+<link rel="canonical" href="https://andrewluzhets.github.io/uasset-connect/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Uasset Connect: your Unreal assets, right inside Blender">
+<meta property="og:description" content="Browse your Unreal Engine projects inside Blender and add the 3D models, materials and textures you need to your scene.">
+<meta property="og:url" content="https://andrewluzhets.github.io/uasset-connect/">
+<meta property="og:image" content="https://andrewluzhets.github.io/uasset-connect/docs/img/doc_overview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/Manrope-VF.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <main class="page" id="top">
@@ -63,7 +70,7 @@
       <h2 id="try-h">Try it right here</h2>
       <p class="lede">Add an Unreal project, then pick any of six 3D models and see it in Blender.</p>
     </div>
-    <div class="embed"><iframe src="embeds/tryit.html?v=7" title="Uasset Connect: try it step by step" loading="lazy"></iframe></div>
+    <div class="embed"><iframe src="embeds/tryit.html?v=8" title="Uasset Connect: try it step by step" loading="lazy"></iframe></div>
   </section>
 
   <div class="banner" id="browse">
@@ -86,9 +93,20 @@
       <video data-src="assets/clips/search_v3.mp4?v=3" poster="assets/clips/search_v3.webp?v=3" data-phone-src="assets/clips/search_v3_phone.mp4?v=3" data-phone-poster="assets/clips/search_v3_phone.webp?v=3" muted loop playsinline preload="none" width="1760" height="1100" aria-label="Typing wood, then car, in the search field of the Uasset tab shows only the matching assets; clicking Models leaves only the 3D models"></video>
     </div>
     <ul class="pts c2 after-media">
-      <li><b>A closer look</b><span>Open the info popup for a large picture and the details of any asset.</span></li>
       <li><b>Your picture size</b><span>Make the pictures bigger or smaller, and choose how many show per page.</span></li>
+      <li><b>Folder by folder</b><span>Or browse without searching: the folders are the ones in your Unreal project.</span></li>
     </ul>
+  </section>
+
+  <section class="sub" aria-labelledby="info-h">
+    <div class="feat-head">
+      <img src="assets/icons/info-blue.svg" alt="" width="40" height="40">
+      <div>
+        <h3 id="info-h">Take a closer look before you add</h3>
+        <p>Click the <b>i</b> on any card for a large picture, the folder and file size, and how many triangles a 3D model adds.</p>
+      </div>
+    </div>
+    <div class="frame stone r-info"><picture><source media="(max-width: 600px)" srcset="assets/stone/info_phone.webp" width="1080" height="1520"><img src="assets/stone/info.webp" alt="Clicking the i on a sports car card opens its info popup: a large picture, the project, the folder, the file sizes and the triangle count" width="1760" height="1340" loading="lazy"></picture></div>
   </section>
 
   <section class="sub" aria-labelledby="lists-h">
@@ -194,7 +212,7 @@
       </div>
       <div class="con"><h3>Keep in mind</h3>
         <ul>
-          <li>Unreal and the project must stay on this PC. The add-on starts Unreal in the background for you.</li>
+          <li>Unreal and the project must stay on the PC. The add-on starts Unreal in the background for you.</li>
           <li>Each new model waits for Unreal to export it.</li>
           <li>Models are not listed in Blender's Asset Browser.</li>
         </ul>
@@ -269,6 +287,7 @@
     </div>
   </section>
 
+
   <section class="compare" aria-labelledby="cmp-h">
     <div class="head"><h2 id="cmp-h">Connect vs. Convert</h2></div>
     <div class="cmp" role="table" aria-label="Connect and Convert compared">
@@ -277,7 +296,7 @@
       <div class="row" role="row"><b role="rowheader">First model</b><span role="cell">About 2 to 5 min, up to 45 the first time in a newer Unreal</span><span role="cell">Right away, once converted</span></div>
       <div class="row" role="row"><b role="rowheader">More models</b><span role="cell">Most take 3 to 20 s</span><span role="cell">Right away</span></div>
       <div class="row" role="row"><b role="rowheader">Disk space</b><span role="cell">Grows as you browse and add</span><span role="cell">Used all at once</span></div>
-      <div class="row" role="row"><b role="rowheader">Unreal and the project</b><span role="cell">Must stay on this PC</span><span role="cell">Can be deleted once all you need is converted</span></div>
+      <div class="row" role="row"><b role="rowheader">Unreal and the project</b><span role="cell">Must stay on the PC</span><span role="cell">Can be deleted once all you need is converted</span></div>
       <div class="row" role="row"><b role="rowheader">Changes made in Unreal</b><span role="cell">Included the next time you add the model</span><span role="cell">Need converting again</span></div>
       <div class="row" role="row"><b role="rowheader">Model detail</b><span role="cell">Choose each time you add</span><span role="cell">Choose once, when you convert</span></div>
       <div class="row" role="row"><b role="rowheader">Blender's Asset Browser</b><span role="cell">Not listed</span><span role="cell">Listed there too, if you want</span></div>
@@ -396,9 +415,10 @@
   </div>
 
   <footer class="foot">
+    <p><a href="https://andrewluzhets.github.io/uasset-connect/docs/" target="_blank" rel="noopener">Read the documentation</a></p>
     <p>Unreal Engine is a trademark of Epic Games, Inc. Uasset Connect is not affiliated with or endorsed by Epic Games. You buy the add-on, not any Unreal content. The add-on is <span style="white-space:nowrap">GPL-3.0-or-later</span>.</p>
   </footer>
 </main>
-<script src="page.js?v=5"></script>
+<script src="page.js?v=7"></script>
 </body>
 </html>

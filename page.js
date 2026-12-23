@@ -39,3 +39,19 @@
   }, { rootMargin: "120px 0px", threshold: 0.25 });
   Array.prototype.forEach.call(clips, function (v) { io.observe(v); });
 })();
+
+(function () {
+  "use strict";
+  if (window.self === window.top) return;
+  var page = document.querySelector(".page"), parts = Array.prototype.slice.call(page.children, 1), last = 0;
+  function fit() {
+    parts.forEach(function (p) { p.style.marginTop = ""; });
+    var spare = window.innerHeight - Math.ceil(page.getBoundingClientRect().height);
+    if (spare < 1 || spare > 1600) return;
+    var each = spare / parts.length;
+    parts.forEach(function (p) { p.style.marginTop = parseFloat(getComputedStyle(p).marginTop) + each + "px"; });
+  }
+  function soon() { clearTimeout(last); last = setTimeout(fit, 60); }
+  fit(); window.addEventListener("load", fit); window.addEventListener("resize", soon);
+  if (document.fonts) document.fonts.ready.then(fit);
+})();
