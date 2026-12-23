@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uasset Connect: try it</title>
+<meta name="description" content="Click through Uasset Connect: add an Unreal Engine project, pick any of six models and see it in Blender.">
+<style>
+  @font-face { font-family: "Manrope"; src: url("../assets/fonts/Manrope-VF.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  :root { --ink: #14182B; --ink-2: #45434E; --blue: #1F4FD8; --ring: #4B7BFF; --bar: 76px; --ease: cubic-bezier(.5, 0, .15, 1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; }
+  body { font: 16px/1.5 "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .demo { height: 736px; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: #DDD3C6; }
+  .stage { position: relative; flex: 1; overflow: hidden; touch-action: pan-y; background: radial-gradient(ellipse 72% 80% at 55% 42%, #F1EBE2, #DDD3C6 72%, #D0C4B5); }
+
+  .floor, .scene { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1660 / 1080; }
+  .floor img, .scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .floor { -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+  .scene { opacity: 0; transition: opacity 380ms ease; }
+  .scene.on { opacity: 1; }
+  .scene .sel { transition: opacity 500ms ease; }
+  .scene.calm .sel { opacity: 0; }
+
+  .say { position: absolute; left: 32px; top: 34px; width: calc(100% - 32px - 22px - var(--pw) - 28px); z-index: 2; }
+  .say h2 { margin: 6px 0 10px; font-size: 28px; line-height: 1.16; font-weight: 800; letter-spacing: -.025em; }
+  .say p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  .say p b { color: var(--ink); }
+  .step { font-size: 14px; font-weight: 700; color: var(--blue); }
+  .do { display: block; margin-top: 14px; color: var(--blue); font-size: 16px; font-weight: 800; }
+  .do.go::after { content: " \2192"; }
+  .do:empty { display: none; }
+
+  .panel { position: absolute; right: 22px; top: 22px; width: var(--pw); max-height: calc(100% - 22px); overflow: hidden; border-radius: 10px; background: #3D3D3D; box-shadow: 0 26px 50px -16px rgba(58, 44, 28, .55), 0 0 0 1px rgba(0, 0, 0, .25); transition: transform 620ms var(--ease), opacity 300ms ease; z-index: 3; }
+  .panel.away { transform: translateX(calc(100% + 60px)); opacity: 0; }
+  .roll { position: relative; transition: transform 1500ms var(--ease); }
+  .roll > img { display: block; width: 100%; height: auto; }
+  .hot { position: absolute; padding: 0; border: 0; border-radius: 7px; background: rgba(75, 123, 255, .10); box-shadow: 0 0 0 3px var(--ring); animation: pulse 1.7s ease-in-out infinite; }
+  .hot:hover { background: rgba(75, 123, 255, .24); }
+  .hot:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .cards .hot { animation: none; box-shadow: none; background: transparent; }
+  .cards .hot:hover, .cards .hot:focus-visible { box-shadow: 0 0 0 3px var(--ring); background: rgba(75, 123, 255, .14); outline: none; }
+  .cards .hot i { position: absolute; border-radius: 6px; box-shadow: 0 0 0 2px var(--ring); animation: pulse 1.7s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px var(--ring), 0 0 0 3px rgba(75, 123, 255, .5); } 60% { box-shadow: 0 0 0 3px var(--ring), 0 0 0 15px rgba(75, 123, 255, 0); } }
+  .strip { position: absolute; left: 2.03%; width: 95.94%; top: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #E6E6E6; }
+  .strip img { display: block; width: 100%; }
+  .strip .t { position: absolute; left: 7.2%; top: 15%; line-height: 1; white-space: nowrap; }
+  .strip .bar { position: absolute; left: 1.25%; top: 54.5%; height: 41%; width: 0; background: #4772B3; border-radius: 3px 0 0 3px; }
+  .strip .n { position: absolute; left: 0; right: 0; top: 65%; line-height: 1; text-align: center; color: #fff; white-space: nowrap; }
+
+  .bar0 { height: var(--bar); padding: 0 22px; display: flex; align-items: center; gap: 12px; background: #fff; box-shadow: inset 0 0 0 1px #E3DACE; border-radius: 0 0 14px 14px; }
+  .dots { display: flex; margin-right: auto; }
+  .dot { width: 26px; height: 36px; padding: 0; border: 0; background: none; display: grid; place-items: center; border-radius: 8px; }
+  .dot::before { content: ""; width: 9px; height: 9px; border-radius: 9px; background: #CFC5B8; transition: width 200ms ease, background 200ms ease; }
+  .dot[aria-current="step"]::before { width: 20px; background: var(--blue); }
+  .btn { height: 42px; padding: 0 20px; border-radius: 10px; border: 0; background: #F0EAE1; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .btn:hover { background: #E6DDD0; }
+  .btn.go { background: var(--blue); color: #fff; }
+  .btn.go:hover { background: #1840B4; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn:focus-visible, .dot:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+  @media (max-width: 640px) {
+    .say { left: 18px; right: 18px; top: 16px; width: auto; }
+    .say h2 { font-size: 21px; margin: 2px 0 4px; }
+    .say p { font-size: 14.5px; line-height: 1.42; }
+    .step { font-size: 13px; }
+    .do { display: none; }
+    .panel { right: 50%; margin-right: calc(var(--pw) / -2); top: var(--pt, 170px); max-height: calc(100% - var(--pt, 170px)); }
+    .floor, .scene { left: -12%; right: -12%; bottom: 22%; }
+    .floor { -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 80%, transparent); }
+    .scene { -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+    .bar0 { padding: 0 14px; gap: 8px; }
+    .btn { padding: 0 14px; font-size: 14px; }
+    .dot { width: 15px; }
+    .last .dots { visibility: hidden; width: 0; }
+    .dot[aria-current="step"]::before { width: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .roll, .panel, .scene { transition: none; } .hot, .cards .hot i { animation: none; } }
+</style>
+</head>
+<body>
+<div class="demo">
+  <div class="stage" id="stage" aria-label="Uasset Connect in Blender">
+    <div class="floor" id="floor"></div>
+    <div class="scene" id="scene"><img id="model" alt=""><img class="sel" id="sel" alt=""></div>
+    <div class="say"><span class="step" id="count"></span><h2 id="title"></h2><p id="text" aria-live="polite"></p><span class="do" id="do"></span></div>
+    <div class="panel" id="panel"><div class="roll" id="roll"></div></div>
+  </div>
+  <div class="bar0">
+    <div class="dots" id="dots" role="group" aria-label="Steps"></div>
+    <button class="btn" id="back" type="button">Back</button>
+    <button class="btn go" id="next" type="button">Next</button>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var MODELS = [["car", "SM_SportsCar", "sports car"], ["wagon", "SM_WoodWagon_02", "wagon"], ["boat", "SM_FishingBoat", "fishing boat"], ["van", "SM_CarVan", "camper van"], ["printer", "SM_3DPrinter", "3D printer"], ["lumber", "SM_WoodStack", "lumber stack"]];
+  var A = "../assets/try/", V = "?v=4";
+  function url(n) { return (window.PACK && PACK[n]) || A + n + V; }
+  var STEPS = [
+    { img: "first", w: 400, title: "Add your Unreal projects", text: "Press <b>N</b> in the 3D viewport, open the <b>Uasset</b> tab and choose the folder that holds your projects.", tip: "Click the blue button", hot: [.05, .822, .9, .124], label: "Choose a Folder with Unreal Projects", alt: "The empty Uasset Connect panel with the button Choose a Folder with Unreal Projects" },
+    { img: "found", w: 400, title: "It finds them for you", text: "Every project in that folder is listed, with the Unreal version that will open it.", tip: "Click Add 1 Project", hot: [.05, .69, .9, .128], label: "Add 1 Project", alt: "Found 1 project: MyProject, UE 5.9, with the button Add 1 Project" },
+    { img: "choice", w: 340, title: "Connect or Convert", text: "<b>Connect</b> keeps using Unreal: each model is exported when you add it. <b>Convert to Blender</b> turns the folders you pick into Blender files, and once everything you need is converted, you can delete Unreal. Here we connect.", tip: "Click Next in the panel", hot: [.499, .955, .468, .035], roll: true, label: "Next", alt: "The choice between Connect and Convert to Blender, with Connect selected" },
+    { img: "folders", w: 400, title: "Open a folder", text: "Each folder shows pictures of the models inside, so you know what's there before you open it.", tip: "Open Props", hot: [.02, .474, .298, .51], label: "Open the Props folder", alt: "Three folders of the project: Props, Western and Harbor, each with four model pictures" },
+    { img: "grid", w: 398, title: "Pick any model", text: "Click <b>+</b> and the add-on brings that model into your scene, with its materials.", tip: "Pick one of the six", cards: true, alt: "Six models in the Props folder, each with a picture and a plus button" },
+    { img: "grid", w: 398, title: "Keep working while it's added", text: "Unreal exports the model in the background. The first model from a project usually takes a few minutes, the next ones are faster.", tip: "Sped up here", wait: true, alt: "The panel while a model is exported" },
+    { title: "It's in your scene", last: true }
+  ];
+  var SPLIT = 246;
+  var CARD = { x: [.0203, .3405, .6607], y: [.4049, .6973], w: .319, h: .2884 };
+  var $ = function (i) { return document.getElementById(i); };
+  var stage = $("stage"), panel = $("panel"), roll = $("roll"), scene = $("scene"), dots = $("dots"), back = $("back"), next = $("next");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cur = 0, pick = 0, timers = [], raf = 0;
+
+  STEPS.forEach(function (s, n) {
+    var d = document.createElement("button");
+    d.type = "button"; d.className = "dot"; d.setAttribute("aria-label", "Step " + (n + 1) + ": " + s.title);
+    d.addEventListener("click", function () { go(n); });
+    dots.appendChild(d);
+    if (s.img) { new Image().src = url(s.img + ".webp"); }
+  });
+  function later(f, ms) { timers.push(setTimeout(f, ms)); }
+  function put(el, b) { el.style.left = b[0] * 100 + "%"; el.style.top = b[1] * 100 + "%"; el.style.width = b[2] * 100 + "%"; el.style.height = b[3] * 100 + "%"; }
+  function hotspot(box, label, f) {
+    var h = document.createElement("button");
+    h.type = "button"; h.className = "hot"; h.setAttribute("aria-label", label); put(h, box); h.addEventListener("click", f); roll.appendChild(h);
+    return h;
+  }
+  function floor(n) { $("floor").innerHTML = '<img alt="" src="' + url(n + '_grid.svg') + '">'; }
+  function size() {
+    var s = STEPS[cur], small = stage.clientWidth <= 640, w = Math.min(s.w || 398, stage.clientWidth - (small ? 28 : 0));
+    if (!small) w = Math.min(w, stage.clientWidth * .52);
+    stage.style.setProperty("--pw", Math.round(w) + "px");
+    if (small) stage.style.setProperty("--pt", Math.round(document.querySelector(".say").offsetHeight + 30) + "px");
+    if (small && cur === 2) {
+      var room = stage.clientHeight - document.querySelector(".say").offsetHeight - 40; stage.style.setProperty("--pw", Math.round(Math.min(w, room / .57 / 1552 * 581)) + "px");
+    }
+    var st = roll.querySelector(".strip"); if (st) st.style.fontSize = w / 837 * 21.5 + "px";
+  }
+  function slide() {
+    panel.style.maxHeight = ""; var over = roll.offsetHeight - panel.clientHeight;
+    var cut = Math.max(over, roll.offsetHeight * .43);
+    panel.style.maxHeight = roll.offsetHeight - cut + "px"; roll.style.transform = "translateY(-" + cut + "px)";
+  }
+  function show(n) {
+    var m = MODELS[n];
+    $("model").src = url(m[0] + ".webp"); $("sel").src = url(m[0] + "_sel.webp"); $("model").alt = "The " + m[2] + " in Blender, rendered in Cycles";
+  }
+  function strip() {
+    var m = MODELS[pick], d = document.createElement("div"), h0 = SPLIT / 1262;
+    d.className = "strip"; d.innerHTML = '<img alt="" src="' + url('strip.webp') + '"><span class="t">Adding ' + m[1] + '</span><span class="bar"></span><span class="n"></span>';
+    d.style.top = h0 * 100 + "%"; roll.appendChild(d);
+    var im = roll.querySelector("img"), low = im.cloneNode();
+    var c = document.createElement("div"); c.style.cssText = "position:absolute;left:0;right:0;overflow:hidden;top:" + (SPLIT + 106) / 1262 * 100 + "%;height:" + (1262 - SPLIT) / 1262 * 100 + "%";
+    low.alt = ""; low.style.cssText = "position:absolute;left:0;width:100%;top:-" + SPLIT / (1262 - SPLIT) * 100 + "%"; c.appendChild(low);
+    var g = document.createElement("div"); g.style.cssText = "position:absolute;left:0;right:0;background:#3D3D3D;top:" + (SPLIT - 1) / 1262 * 100 + "%;height:9%";
+    roll.insertBefore(g, d); roll.insertBefore(c, d);
+    var t0 = performance.now(), T = reduce ? 900 : 3600, bar = d.querySelector(".bar"), n = d.querySelector(".n");
+    (function f(t) {
+      var x = Math.max(0, Math.min(1, (t - t0) / T));
+      bar.style.width = 97.2 * x + "%"; n.textContent = "Exporting " + m[1] + " \u00b7 about " + Math.max(5, 5 * Math.round(3 * (1 - x))) + " s left";
+      if (x < 1) raf = requestAnimationFrame(f); else go(6);
+    })(t0);
+  }
+  function go(n) {
+    n = Math.max(0, Math.min(STEPS.length - 1, n));
+    timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
+    var s = STEPS[n], m = MODELS[pick], had = document.activeElement, inPanel = roll.contains(had); cur = n;
+    $("count").textContent = "Step " + (n + 1) + " of " + STEPS.length;
+    $("title").textContent = s.title;
+    $("text").innerHTML = s.last ? "Your " + m[2] + ", with its materials and textures, at the same size as in Unreal." : s.text;
+    $("do").textContent = s.tip || ""; $("do").classList.toggle("go", !s.wait);
+    document.querySelector(".say").style.width = s.last && stage.clientWidth > 640 ? (m[0] === "printer" ? "33%" : "92%") : "";
+    for (var i = 0; i < dots.children.length; i++) { if (i === n) dots.children[i].setAttribute("aria-current", "step"); else dots.children[i].removeAttribute("aria-current"); }
+    document.querySelector(".bar0").classList.toggle("last", !!s.last); back.disabled = n === 0; back.textContent = s.last ? "Start over" : "Back"; next.textContent = s.last ? (stage.clientWidth > 640 ? "Pick another model" : "Pick another") : "Next";
+    scene.classList.remove("on", "calm");
+    floor(n >= 5 ? m[0] : "car");
+    if (s.last) {
+      show(pick); panel.classList.add("away");
+      later(function () { scene.classList.add("on"); }, 260); later(function () { scene.classList.add("calm"); }, 2600);
+    } else {
+      panel.classList.remove("away"); roll.style.transition = "none"; roll.style.transform = ""; panel.style.maxHeight = ""; roll.className = "roll" + (s.cards ? " cards" : "");
+      roll.innerHTML = ""; var im = document.createElement("img"); im.alt = s.alt; im.src = url(s.img + ".webp"); roll.appendChild(im);
+      size(); roll.offsetHeight; roll.style.transition = "";
+      if (s.hot) hotspot(s.hot, s.label + " (next step)", function () { go(cur + 1); });
+      if (s.roll) later(slide, 1700);
+      if (s.cards) MODELS.forEach(function (q, k) {
+        var h = hotspot([CARD.x[k % 3], CARD.y[k < 3 ? 0 : 1], CARD.w, CARD.h], "Add " + q[1], function () { pick = k; go(5); });
+        var i = document.createElement("i"); i.style.cssText = "left:7.4%;top:76.5%;width:15%;height:9.5%"; h.appendChild(i);
+      });
+      if (s.cards) MODELS.forEach(function (q) { new Image().src = url(q[0] + ".webp"); });
+      if (s.wait) { show(pick); strip(); size(); }
+    }
+    if (inPanel) { var f = roll.querySelector(".hot"); (f || next).focus({ preventScroll: true }); }
+  }
+  next.addEventListener("click", function () { if (STEPS[cur].last) go(4); else go(cur + 1); });
+  back.addEventListener("click", function () { if (STEPS[cur].last) go(0); else go(cur === 6 ? 4 : cur - 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Home") { e.preventDefault(); go(0); }
+    else if (e.key === "ArrowRight" && !STEPS[cur].last) { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(cur === 6 ? 4 : cur - 1); }
+  });
+  var sx = null, sy = 0;
+  stage.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener("pointerup", function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) { if (!STEPS[cur].last) go(cur + 1); } else go(cur === 6 ? 4 : cur - 1); }
+  });
+  stage.addEventListener("pointercancel", function () { sx = null; });
+  addEventListener("resize", function () { size(); if (STEPS[cur].roll) slide(); });
+  if (document.fonts) document.fonts.ready.then(size);
+  var h = /step=(\d+)(?:&pick=(\d))?/.exec(location.hash);
+  if (h && h[2]) pick = +h[2];
+  go(h ? h[1] - 1 : 0);
+})();
+</script>
+</body>
+</html>
